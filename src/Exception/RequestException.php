@@ -27,19 +27,20 @@ class RequestException extends HttpRequestException
     /**
      * {@inheritdoc}
      *
-     * @param HttpRequestInterface       $request        Request
-     * @param HttpResponseInterface|null $response       Response received
-     * @param \Exception|null            $previous       Previous exception
-     * @param array|null                 $handlerContext Optional handler context.
+     * @param HttpRequestInterface             $request          Request sent
+     * @param HttpResponseInterface|null       $response         Response received
+     * @param \Throwable|null                  $previous         Previous exception
+     * @param array                            $handlerContext   Optional handler context
+     * @param BodySummarizerInterface|null     $bodySummarizer   Optional body summarizer
      *
      * @return HttpRequestException
      */
     public static function create(
         HttpRequestInterface $request,
-        HttpResponseInterface $response = null,
-        \Throwable $previous = null,
-        array $handlerContext = null,
-        BodySummarizerInterface $bodySummarizer = null
+        ?HttpResponseInterface $response = null,
+        ?\Throwable $previous = null,
+        array $handlerContext = [],
+        ?BodySummarizerInterface $bodySummarizer = null
     ): HttpRequestException {
         if ($request instanceof RequestInterface && $response instanceof ResponseInterface) {
             static $clientErrorCodes = [-32600, -32601, -32602, -32700];
@@ -58,9 +59,9 @@ class RequestException extends HttpRequestException
                 . ' [error code] ' . $errorCode
                 . ' [error message] ' . $response->getRpcErrorMessage();
 
-            return new $className($message, $request, $response, $previous);
+            return new $className($message, $request, $response, $previous, $handlerContext);
         }
 
-        return parent::create($request, $response, $previous);
+        return parent::create($request, $response, $previous, $handlerContext, $bodySummarizer);
     }
 }
